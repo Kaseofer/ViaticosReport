@@ -403,7 +403,7 @@ $('#f-sortear-cond').onclick=()=>{
   const opciones=conductoresEjemplo.filter(c=>c!==actual);
   if(opciones.length)$('#f-cond').value=opciones[Math.floor(Math.random()*opciones.length)];
 };
-const direccionesEjemplo=['Yapeyú 50, C1202ACB Cdad. Autónoma de Buenos Aires, Argentina','B1667GYJ, Otto Krause 4950, B1667GYF Área de Promoción El Triángulo, Provincia de Buenos Aires, Argentina'];
+const direccionesEjemplo=['Yapeyú 50, C1202ACB Cdad. Autónoma de Buenos Aires, Argentina','Otto Krause 4950, B1667GYF Área de Promoción El Triángulo, Provincia de Buenos Aires, Argentina'];
 const conductoresPorViaje={
  '2026-11-02_ida':'Mariano (4,99 ★, 2 nov)','2026-11-02_vuelta':'Lucas Pablo (4,98 ★)',
  '2026-11-03_ida':'Roberto Eduardo (4,94 ★)',
@@ -438,7 +438,7 @@ const duracionesReferencia={
 const mapasEjemplo=[{"tipo":"ida","km":67.28,"ruta":"mapas/2026-11-02_ida_67.28km.png"},{"tipo":"vuelta","km":43.54,"ruta":"mapas/2026-11-02_vuelta_43.54km.png"},{"tipo":"ida","km":38.91,"ruta":"mapas/2026-11-03_ida_38.91km.png"},{"tipo":"ida","km":42.74,"ruta":"mapas/2026-11-04_ida_42.74km.png"},{"tipo":"vuelta","km":44.43,"ruta":"mapas/2026-11-04_vuelta_44.43km.png"},{"tipo":"ida","km":45.12,"ruta":"mapas/2026-11-17_ida_45.12km.png"},{"tipo":"vuelta","km":43.77,"ruta":"mapas/2026-11-17_vuelta_43.77km.png"},{"tipo":"ida","km":45.13,"ruta":"mapas/2026-11-18_ida_45.13km.png"},{"tipo":"vuelta","km":40.13,"ruta":"mapas/2026-11-18_vuelta_40.13km.png"},{"tipo":"ida","km":68.18,"ruta":"mapas/2026-11-24_ida_68.18km.png"},{"tipo":"vuelta","km":40.6,"ruta":"mapas/2026-11-24_vuelta_40.60km.png"},{"tipo":"ida","km":45.56,"ruta":"mapas/2026-11-30_ida_45.56km.png"},{"tipo":"vuelta","km":43.79,"ruta":"mapas/2026-11-30_vuelta_43.79km.png"}];
 function direccionCompleta(valor){
   const texto=String(valor||'').trim();
-  return /^B1667GYJ,\s*Otto Krause 4950,\s*B1667GYF\s*$/i.test(texto)?direccionesEjemplo[1]:texto;
+  return /^B1667GYJ,\s*Otto Krause 4950,\s*B1667GYF(?:\s|$)/i.test(texto)?texto.replace(/^B1667GYJ,\s*/i,'').replace(/^Otto Krause 4950,\s*B1667GYF\s*$/i,direccionesEjemplo[1]):texto;
 }
 let mapaTmp,mapaAutomatico=false,kmAutomatico=null,duracionEjemplo=60;
 function direccionConocida(valor){

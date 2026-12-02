@@ -414,7 +414,7 @@ const conductoresPorViaje={
  '2026-11-30_ida':'Alberto (4,92 ★)','2026-11-30_vuelta':'Carlos Ángel (4,96 ★)'
 };
 const importesEjemplo={
- '2026-11-02_ida':[71611,1961,15085,616,'Toll PeritoMoreno 16 Westbound'],
+ '2026-11-02_ida':[71611,1961,5274,616,''],
  '2026-11-02_vuelta':[44749,2105,5221,0,'Toll Retiro 14 East bound'],
  '2026-11-03_ida':[46014,2153,2400,0,'Toll Ramal Pilar West Bound'],
  '2026-11-04_ida':[42634,1989,5274,717,'Toll Telepeaje Illia 4 North to South Bound'],
@@ -471,7 +471,7 @@ function completarRecorrido(campo){
   $('#f-tarifa').value=Math.round(tarifa*variacion);$('#f-serv').value=serv;$('#f-peaje').value=peaje;
   $('#f-espera-min').value=5+Math.floor(Math.random()*6);
   $('#f-espera').value=espera;$('#f-otros').value=0;$('#f-peajedet').value=detalle;
-  $('#f-peaje-info').textContent=detalle?'Peaje indicado en el PDF del mapa seleccionado.':'El PDF del mapa seleccionado solo indica «Peaje», sin nombre.';
+  $('#f-peaje-info').textContent=clave==='2026-11-02_ida'?'Peaje estimado según el recorrido comparable del 24 de noviembre.':detalle?'Peaje indicado en el PDF del mapa seleccionado.':'El PDF del mapa seleccionado solo indica «Peaje», sin nombre.';
   if($('#f-espera-tasa').value!=='')calcularEspera();
   else{
     $('#f-espera').value=61+Math.floor(Math.random()*(3157-61+1));
@@ -479,7 +479,7 @@ function completarRecorrido(campo){
   }
   calc();
   mostrarMapa(mapa.ruta);
-  $('#f-mapa-info').textContent='Mapa de ejemplo seleccionado ('+tipo+', '+mapa.km.toFixed(2)+' km originales; kilómetros y duración ajustados hasta un 3 %). La tarifa varía con el recorrido; peaje y cuota corresponden al comprobante de referencia del '+clave.slice(0,10)+'. Verificá los importes reales.';
+  $('#f-mapa-info').textContent='Mapa de ejemplo seleccionado ('+tipo+', '+mapa.km.toFixed(2)+' km originales; kilómetros y duración ajustados hasta un 3 %). La tarifa varía con el recorrido; la cuota corresponde al comprobante de referencia del '+clave.slice(0,10)+'; el peaje es una referencia. Verificá los importes reales.';
 }
 function actualizarSentido(){
   const origen=$('#f-or').value.trim(),destino=$('#f-de').value.trim();

@@ -656,7 +656,7 @@ function verComprobante(id){
   const fechaLlegada=()=>{const d=new Date(v.fecha+'T12:00:00');if(v.hs&&v.hl&&v.hl<v.hs)d.setDate(d.getDate()+1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const pay=pagos.map(([m,t],i)=>`<div class="pay"><div class="l">${payHTML(v.pago)}<div><b>${esc(v.pago)}</b><small>${fc(i===pagos.length-1&&p2?fechaLlegada():v.fecha)} ${t||''}</small></div></div><div class="amount"><b>${money(m).replace('$ ','$ ')}</b></div></div>`).join('');
   $('#doc').className='rc';
-  $('#doc').innerHTML=`<div class="estimacion">ESTIMACIÓN · NO ES UN COMPROBANTE OFICIAL</div><div class="rtop">${logoHTML()}
+  $('#doc').innerHTML=`<div class="rtop">${logoHTML()}
     <div class="fh">${fdate(horaCabecera.fecha)}<br>${horaCabecera.hora}</div></div>
     <h1>Gracias por usar Uber${v.cli?', '+esc(v.cli):''}</h1>
     <div class="sub">Esperamos que hayas disfrutado tu viaje de ${franja}.</div>

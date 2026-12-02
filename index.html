@@ -262,17 +262,17 @@ td.n,th.n{text-align:right}
       <div><label>Tarifa del viaje</label><input class="imp" id="f-tarifa" readonly type="number" step="0.01"></div>
       <div><label>Cargo de servicio</label><input class="imp" id="f-serv" readonly type="number" step="0.01"></div>
       <div><label>Peajes</label><input class="imp" id="f-peaje" readonly type="number" step="0.01"></div>
-      <div><label for="f-espera">Importe por espera ($)</label><input class="imp" id="f-espera" readonly type="number" step="0.01"><small id="f-espera-info" class="muted"></small></div>
+      <div><label for="f-espera">Importe por espera ($)</label><input class="imp" id="f-espera" readonly type="number" step="0.01"><small id="f-espera-info" hidden></small></div>
       <div><label for="f-espera-min">Minutos de espera estimados</label><input id="f-espera-min" readonly type="number" min="0" step="1"></div>
-      <div><label for="f-espera-tasa">Importe de espera por minuto ($)</label><input id="f-espera-tasa" type="number" min="0" step="0.01" placeholder="Ingresar tarifa"></div>
-      <div><label>Otros (usar negativo para descuento)</label><input class="imp" id="f-otros" type="number" step="0.01"></div>
+      <input id="f-espera-tasa" type="hidden">
+      <input class="imp" id="f-otros" type="hidden">
       <div class="opciones-cobro"><label>Mostrar en el detalle y cobrar al finalizar el viaje (2º pago, a la hora de llegada)</label>
         <label style="display:inline;color:var(--tx);font-size:14px"><input type="checkbox" id="f-cesp" checked style="width:auto"> Tiempo de espera</label>
         &nbsp;&nbsp;<label style="display:inline;color:var(--tx);font-size:14px"><input type="checkbox" id="f-cpea" checked style="width:auto"> Peajes</label></div>
       
       <div><label>Detalle de peajes (opcional)</label><input id="f-peajedet" readonly placeholder="Ej: Peaje Pilar Oeste"><small id="f-peaje-info" class="muted"></small></div>
     </div>
-    <div style="margin-top:18px"><div class="span2"><label>Mapa del recorrido (tocá la imagen para cambiarla)</label><input id="f-mapa" type="file" accept="image/*"><small id="f-mapa-info" class="muted"></small><button type="button" id="f-mapa-btn" class="hide" aria-label="Cambiar imagen del mapa" style="display:none;padding:0;border:0;background:none;cursor:pointer;margin-top:10px"><img id="f-mapa-preview" alt="Mapa del recorrido" style="display:block;max-width:100%;width:300px;height:auto;border-radius:8px"></button></div></div>
+    <div style="margin-top:18px"><div id="f-mapa-btn" class="hide" style="display:none"><label>Mapa del recorrido de referencia</label><img id="f-mapa-preview" alt="Mapa del recorrido" style="display:block;max-width:100%;width:300px;height:auto;border-radius:8px"></div><small id="f-mapa-info" class="muted"></small></div>
     <div class="row">
       <button class="b" id="f-guardar">Guardar y ver comprobante</button>
       <button class="b s" id="f-limpiar">Nuevo viaje en blanco</button>
@@ -424,7 +424,6 @@ const importesEjemplo={
  '2026-11-30_vuelta':[40242,2047,5274,1402,'']
 };
 function mostrarMapa(src){const img=$('#f-mapa-preview'),btn=$('#f-mapa-btn');if(src){img.src=src;btn.classList.remove('hide');btn.style.display='block';}else{img.removeAttribute('src');btn.classList.add('hide');btn.style.display='none';}}
-$('#f-mapa-btn').onclick=()=>$('#f-mapa').click();
 const duracionesReferencia={
  '2026-11-02_ida':63,'2026-11-02_vuelta':78,'2026-11-03_ida':65,
  '2026-11-04_ida':57,'2026-11-04_vuelta':95,'2026-11-17_ida':57,'2026-11-17_vuelta':74,
@@ -475,7 +474,6 @@ function completarRecorrido(campo){
   }
   calc();
   mostrarMapa(mapa.ruta);
-  $('#f-mapa').value='';
   $('#f-mapa-info').textContent='Mapa de ejemplo seleccionado ('+tipo+', '+mapa.km.toFixed(2)+' km originales; kilómetros y duración ajustados hasta un 5 %). La tarifa varía con el recorrido; peaje y cuota corresponden al comprobante de referencia del '+clave.slice(0,10)+'. Verificá los importes reales.';
 }
 function actualizarSentido(){
@@ -494,7 +492,7 @@ $('#f-intercambiar').addEventListener('click',()=>{
   origen.value=destino.value;destino.value=anterior;
   const a=direccionConocida(origen.value),b=direccionConocida(destino.value);
   if(a>=0&&b>=0&&a!==b)completarRecorrido(origen);
-  else if(mapaAutomatico){mapaTmp=null;mapaAutomatico=false;if(Number($('#f-km').value)===kmAutomatico)$('#f-km').value='';kmAutomatico=null;mostrarMapa(null);$('#f-mapa-info').textContent='Recorrido cambiado: cargá un mapa y verificá los importes.';}
+  else if(mapaAutomatico){mapaTmp=null;mapaAutomatico=false;if(Number($('#f-km').value)===kmAutomatico)$('#f-km').value='';kmAutomatico=null;mostrarMapa(null);$('#f-mapa-info').textContent='Recorrido cambiado: verificá los importes.';}
   actualizarSentido();
 });
 function llegadaAutomatica(){
@@ -515,19 +513,11 @@ function sortearHoraTurno(){
 $('#f-turno').addEventListener('change',sortearHoraTurno);
 $('#f-sortear-hora').addEventListener('click',sortearHoraTurno);
 $('#f-hs').addEventListener('change',llegadaAutomatica);
-$('#f-mapa').onchange=e=>{
-  const f=e.target.files[0];if(!f){mapaTmp=undefined;mapaAutomatico=false;$('#f-mapa-info').textContent='';mostrarMapa(null);return;}
-  mapaAutomatico=false;$('#f-mapa-info').textContent='Mapa cargado manualmente.';$('#f-peaje-info').textContent='Mapa cambiado: verificá que el nombre y el importe del peaje correspondan al recorrido.';
-  const img=new Image(),r=new FileReader();
-  r.onload=()=>{img.onload=()=>{const k=Math.min(1,900/img.width),cv=document.createElement('canvas');
-    cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    mapaTmp=cv.toDataURL('image/jpeg',.8);mostrarMapa(mapaTmp)};img.src=r.result};r.readAsDataURL(f);
-};
 function limpiar(){
   $('#f-id').value='';$('#f-titulo').textContent='Nuevo viaje';$('#f-sentido').value='';
   for(const k in F){const el=$(F[k]);el.value=el.tagName==='SELECT'?el.options[0].value:'';}
   $('#f-espera-info').textContent='Ingresá el importe por minuto para calcular la espera.';$('#f-peaje-info').textContent='';$('#f-cli').value='Sharon';$('#f-cond').value=conductoresEjemplo[Math.floor(Math.random()*conductoresEjemplo.length)];$('#f-pago').value='Mercado Pago';$('#f-cat').value='Comfort';$('#f-turno').value='manana';duracionEjemplo=60;sortearHoraTurno();
-  $('#f-fecha').value=new Date().toISOString().slice(0,10);$('#f-cesp').checked=true;$('#f-cpea').checked=true;$('#f-mapa').value='';$('#f-mapa-info').textContent='';mostrarMapa(null);mapaTmp=undefined;mapaAutomatico=false;duracionEjemplo=60;calc();
+  $('#f-fecha').value=new Date().toISOString().slice(0,10);$('#f-cesp').checked=true;$('#f-cpea').checked=true;$('#f-mapa-info').textContent='';mostrarMapa(null);mapaTmp=undefined;mapaAutomatico=false;duracionEjemplo=60;calc();
 }
 $('#f-limpiar').onclick=limpiar;
 $('#f-guardar').onclick=()=>{

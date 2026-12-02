@@ -639,13 +639,23 @@ function verComprobante(id){
   const nombreConductor=puntuacion?conductor.slice(0,puntuacion.index).trim():conductor;
   const h=+(v.hs||'12').slice(0,2),franja=h<12?'esta mañana':h<19?'esta tarde':'esta noche';
   const fc=d=>{const[y,m,dd]=d.split('-');return `${+dd}/${+m}/${y.slice(2)}`};
+  const cabecera=()=>{
+    if(!v.fecha||!v.hs)return {fecha:v.fecha,hora:v.hs||''};
+    const momento=new Date(v.fecha+'T'+v.hs+':00');
+    if(Number.isNaN(momento.getTime()))return {fecha:v.fecha,hora:v.hs};
+    momento.setMinutes(momento.getMinutes()-15);
+    const fecha=`${momento.getFullYear()}-${String(momento.getMonth()+1).padStart(2,'0')}-${String(momento.getDate()).padStart(2,'0')}`;
+    const hora=String(momento.getHours()).padStart(2,'0')+':'+String(momento.getMinutes()).padStart(2,'0');
+    return {fecha,hora};
+  };
+  const horaCabecera=cabecera();
   const p2=(v.cesp!==false?+v.espera||0:0)+(v.cpea!==false?+v.peaje||0:0),p1=T-p2;
   const pagos=[...(p1?[[p1,v.hs]]:[]),...(p2?[[p2,v.hl||v.hs]]:[])];
   const fechaLlegada=()=>{const d=new Date(v.fecha+'T12:00:00');if(v.hs&&v.hl&&v.hl<v.hs)d.setDate(d.getDate()+1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const pay=pagos.map(([m,t],i)=>`<div class="pay"><div class="l">${payHTML(v.pago)}<div><b>${esc(v.pago)}</b><small>${fc(i===pagos.length-1&&p2?fechaLlegada():v.fecha)} ${t||''}</small></div></div><div class="amount"><b>${money(m).replace('$ ','$ ')}</b></div></div>`).join('');
   $('#doc').className='rc';
   $('#doc').innerHTML=`<div class="rtop">${logoHTML()}
-    <div class="fh">${fdate(v.fecha)}<br>${v.hs||''}</div></div>
+    <div class="fh">${fdate(horaCabecera.fecha)}<br>${horaCabecera.hora}</div></div>
     <h1>Gracias por usar Uber${v.cli?', '+esc(v.cli):''}</h1>
     <div class="sub">Esperamos que hayas disfrutado tu viaje de ${franja}.</div>
     <hr><div class="tot"><span>Total</span><span>${money(T)}</span></div><hr>

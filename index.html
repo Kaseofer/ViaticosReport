@@ -455,7 +455,7 @@ function completarRecorrido(campo){
   const candidatos=mapasEjemplo.filter(m=>m.tipo===tipo);
   const mapa=candidatos[Math.floor(Math.random()*candidatos.length)];
   mapaTmp=mapa.ruta;mapaAutomatico=true;
-  const variacion=.95+Math.random()*.10;
+  const variacion=.97+Math.random()*.06;
   kmAutomatico=+(mapa.km*variacion).toFixed(2);
   const clave=mapa.ruta.match(/(\d{4}-\d{2}-\d{2}_(?:ida|vuelta))/)[1];
   duracionEjemplo=Math.round(duracionesReferencia[clave]*variacion);
@@ -474,7 +474,7 @@ function completarRecorrido(campo){
   }
   calc();
   mostrarMapa(mapa.ruta);
-  $('#f-mapa-info').textContent='Mapa de ejemplo seleccionado ('+tipo+', '+mapa.km.toFixed(2)+' km originales; kilómetros y duración ajustados hasta un 5 %). La tarifa varía con el recorrido; peaje y cuota corresponden al comprobante de referencia del '+clave.slice(0,10)+'. Verificá los importes reales.';
+  $('#f-mapa-info').textContent='Mapa de ejemplo seleccionado ('+tipo+', '+mapa.km.toFixed(2)+' km originales; kilómetros y duración ajustados hasta un 3 %). La tarifa varía con el recorrido; peaje y cuota corresponden al comprobante de referencia del '+clave.slice(0,10)+'. Verificá los importes reales.';
 }
 function actualizarSentido(){
   const origen=$('#f-or').value.trim(),destino=$('#f-de').value.trim();

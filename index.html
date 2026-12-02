@@ -117,7 +117,7 @@ td.n,th.n{text-align:right}
 .rc .driver{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #e6e6e6;border-radius:14px;padding:16px;margin-top:24px;font-size:16px;break-inside:avoid}
 .rc .driver .rating{white-space:nowrap}
 .rc .seguro-nota{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin:18px 0 0;font-size:16px;line-height:1.4;break-inside:avoid}
-.rc .seguro-marca{flex:none;color:#ed6b06;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rc .seguro-marca{display:block;flex:none;width:100px;height:auto;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .rc .seguro-texto{flex:1;min-width:200px}
 .rc .seguro-enlace{margin-left:auto;color:inherit;text-decoration:underline;white-space:nowrap}
 .rc .history{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:20px;padding:16px 0;font-size:16px}
@@ -674,7 +674,7 @@ function verComprobante(id){
       <div><b>${v.hs||''}</b><small>${esc(direccionCompleta(v.or))}</small></div><div><b>${v.hl||''}</b><small>${esc(direccionCompleta(v.de))}</small></div></div></div>
       ${v.mapa?`<img class="map" src="${v.mapa}">`:''}</div>
     <div class="driver"><span>Viajaste con ${esc(nombreConductor||'conductor no informado')}</span>${puntuacion?`<span class="rating">${esc(puntuacion[1])} ★</span>`:''}</div>
-    <div class="seguro-nota"><span class="seguro-marca">Galicia Seguros</span><span class="seguro-texto">Todos sus viajes están asegurados por Galicia Seguros.</span><a class="seguro-enlace" href="https://www.uber.com/ar/es/safety/" target="_blank" rel="noopener noreferrer">Conocé más.</a></div>
+    <div class="seguro-nota"><img class="seguro-marca" src="img/galicia_seguros.png" alt="Galicia Seguros" width="100" height="14"><span class="seguro-texto">Todos sus viajes están asegurados por Galicia Seguros.</span><a class="seguro-enlace" href="https://www.uber.com/ar/es/safety/" target="_blank" rel="noopener noreferrer">Conocé más.</a></div>
     <div class="history"><span>¿Quieres revisar tu historial de viajes?</span><a href="https://riders.uber.com/trips" target="_blank" rel="noopener noreferrer">Mis viajes</a></div>`;
   tab('vista');
 }

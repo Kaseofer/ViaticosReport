@@ -1,0 +1,18 @@
+Mapas extraídos de los comprobantes PDF.
+Ida: Yapeyú hacia Otto Krause. Vuelta: hacia Yapeyú, excepto la vuelta del 3 de noviembre, cuyo destino es Juan Ramírez de Velasco 292.
+Kilómetros: distancia indicada en cada comprobante.
+
+17NovIda.pdf | 2026-11-17_ida_45.12km.png | 45.12 km
+17novVuelta.pdf | 2026-11-17_vuelta_43.77km.png | 43.77 km
+18NovIda.pdf | 2026-11-18_ida_45.13km.png | 45.13 km
+18Novvuelta.pdf | 2026-11-18_vuelta_40.13km.png | 40.13 km
+24NovIda.pdf | 2026-11-24_ida_68.18km.png | 68.18 km
+24novvuelta.pdf | 2026-11-24_vuelta_40.60km.png | 40.60 km
+2NovIDA.pdf | 2026-11-02_ida_67.28km.png | 67.28 km
+2novVuelta.pdf | 2026-11-02_vuelta_43.54km.png | 43.54 km
+30Novida .pdf | 2026-11-30_ida_45.56km.png | 45.56 km
+30Novvuelta .pdf | 2026-11-30_vuelta_43.79km.png | 43.79 km
+3novIDA.pdf | 2026-11-03_ida_38.91km.png | 38.91 km
+3NovVuelta.pdf | 2026-11-03_vuelta_destino_velasco_34.48km.png | 34.48 km
+4NovIda.pdf | 2026-11-04_ida_42.74km.png | 42.74 km
+4NovVuelta.pdf | 2026-11-04_vuelta_44.43km.png | 44.43 km

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber – Comprobantes y reportes de viajes</title>
+<style>
+@font-face{font-family:'Uber Move';src:url('fonts/UberMove_English/webfonts/UberMove-Light.woff2') format('woff2');font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:'Uber Move';src:url('fonts/UberMove_English/webfonts/UberMove-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Uber Move';src:url('fonts/UberMove_English/webfonts/UberMove-Medium.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:'Uber Move';src:url('fonts/UberMove_English/webfonts/UberMove-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'Uber Move Text';src:url('fonts/UberMove_English/webfonts/UberMoveText-Light.woff2') format('woff2');font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:'Uber Move Text';src:url('fonts/UberMove_English/webfonts/UberMoveText-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Uber Move Text';src:url('fonts/UberMove_English/webfonts/UberMoveText-Medium.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:'Uber Move Text';src:url('fonts/UberMove_English/webfonts/UberMoveText-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+:root{--c:#1f6feb;--bg:#f4f5f7;--tx:#1b1f24;--mut:#6b7280;--bd:#dfe2e7}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:#111;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;margin-right:auto}
+nav button{background:none;border:0;color:#bbb;padding:8px 14px;cursor:pointer;font-size:14px;border-radius:6px}
+nav button.on{background:#333;color:#fff}
+main{max-width:1000px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.span2{grid-column:span 2}
+.recorrido-resumen{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.recorrido-direcciones{display:grid;gap:10px}
+.recorrido-total{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.resumen-total{width:100%;padding:12px 16px;border:1px solid var(--bd);border-radius:8px;background:#f6f8fb}
+.resumen-total small{display:block;color:var(--mut);font-size:12px}
+.resumen-total .tot{font-size:24px}
+.importes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.importes-grid input{padding:6px 8px}.importes-grid small{display:block;font-size:11px;line-height:1.3}
+.importes-grid .opciones-cobro{grid-column:span 2}
+@media(max-width:700px){.recorrido-resumen{grid-template-columns:1fr}.importes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .span2{grid-column:1/-1}}
+@media(max-width:400px){.importes-grid{grid-template-columns:1fr}.importes-grid .opciones-cobro{grid-column:1}}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px 9px;border:1px solid var(--bd);border-radius:6px;font:inherit;background:#fff}
+input[readonly]{background:#eceff2;color:#606a73;cursor:not-allowed}
+button.b{background:var(--c);color:#fff;border:0;padding:9px 16px;border-radius:6px;cursor:pointer;font:inherit}
+button.b.s{background:#e8eaee;color:var(--tx)}
+button.b.d{background:#c62828}
+button.sm{padding:4px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;font-size:13px}
+th{color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right}
+.hide{display:none}
+.tot{font-size:18px;font-weight:700}
+.muted{color:var(--mut)}
+
+/* ===== Documento imprimible ===== */
+#doc{background:#fff;color:#111;max-width:720px;margin:0 auto;padding:36px 40px;border:1px solid var(--bd);border-radius:6px;font-size:13px}
+#doc .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:14px;margin-bottom:18px}
+#doc .brand{display:flex;gap:12px;align-items:center}
+#doc .brand img{max-height:64px;max-width:230px}
+#doc .brand b{font-size:20px;color:var(--c)}
+#doc .uber-wordmark{font-family:'Uber Move',Arial,sans-serif;font-size:36px;font-weight:500;line-height:1;color:#000;letter-spacing:-1.5px}
+#doc .small{font-size:11px;color:#555}
+#doc .big{font-size:30px;font-weight:700;margin:6px 0 2px}
+#doc h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--c);margin:20px 0 6px}
+#doc table td,#doc table th{font-size:13px;padding:6px 4px}
+#doc .ruta{display:grid;grid-template-columns:60px 1fr;gap:4px 10px}
+#doc .foot{margin-top:28px;border-top:1px solid #ccc;padding-top:10px;font-size:11px;color:#666}
+#doc .pagebreak{page-break-after:always}
+@media print{
+  body{background:#fff}
+  header,main>*:not(#vista),#vista>*:not(#docwrap),#docwrap>.noprint{display:none!important}
+  main{margin:0;padding:0;max-width:none}
+  #vista,#docwrap{display:block!important}
+  #doc,#doc.rc{border:0;padding:0;max-width:none}
+  @page{margin:16mm}
+}
+
+/* Proporciones del comprobante de referencia; independientes del formulario. */
+#doc.rc{max-width:936px;padding:44px 66px 56px;border-radius:0;border-color:#ccc;color:#000;font-family:'Uber Move Text','UberMoveText',Arial,Helvetica,sans-serif;font-size:18px;line-height:1.4}
+.rc .rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.rc .rtop img{display:block;width:78px;height:auto;margin-top:8px;flex:none}
+#doc.rc .rtop .uber-wordmark{margin-top:8px}
+#doc.rc .rtop .nm{font-size:30px;font-weight:700;letter-spacing:-.5px;color:#000}
+.rc .rtop .fh{text-align:right;color:#444;font-size:16px;line-height:1.2}
+.rc h1{font-family:'Uber Move','UberMove',Arial,Helvetica,sans-serif;font-size:48px;line-height:1.12;margin:40px 0 6px;font-weight:700;letter-spacing:-1.5px;overflow-wrap:break-word}
+.rc .sub{font-size:20px;line-height:1.4;margin-bottom:12px}
+.rc hr{border:0;border-top:1px solid #eee;margin:0}
+.rc .tot{font-family:'Uber Move','UberMove',Arial,Helvetica,sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:24px 0 14px;font-size:36px;line-height:1.4;font-weight:700}
+.rc .li{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:14px 0;font-size:18px;line-height:26px;font-weight:400}
+.rc .help-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:9px;border-radius:50%;background:#62676a;color:white;font:700 12px/1 Arial,sans-serif;vertical-align:middle}
+.rc .li.first{padding-top:36px;padding-bottom:6px}
+.rc .li.last{padding-bottom:18px}
+.rc .li>span:first-child{min-width:0;overflow-wrap:break-word}
+.rc .li>span:last-child,.rc .tot>span:last-child,.rc .pay>.amount{flex:none;white-space:nowrap}
+.rc h2.pg{font-family:'Uber Move','UberMove',Arial,Helvetica,sans-serif;font-size:26px;line-height:1.3;margin:18px 0 20px;font-weight:700}
+.rc .pay{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:14px 0;font-size:18px;line-height:24px;break-inside:avoid}
+.rc .pay small{display:block;color:#555;font-size:16px;line-height:22px}
+.rc .pay .pi{display:block;flex:0 0 38px;width:38px;height:36px;margin-right:19px}
+.rc .pay .l{display:flex;align-items:center;min-width:0}
+.rc .pay b{font-weight:400}
+.rc .nota{font-size:16px;line-height:1.5;margin:16px 0}
+.rc .nota a{color:#0000ee;text-decoration:underline}
+.rc .cat{display:flex;align-items:center;gap:20px;padding:8px 0 14px;border-bottom:1px solid #eee}
+.rc .cat img,.rc .cat svg{width:76px;height:76px;object-fit:contain;flex:none}
+#doc .nm{font-size:20px;font-weight:700;color:var(--c)}
+.rc .cat b{font-weight:400;font-size:18px;display:block}
+.rc small{display:block;color:#666;font-size:16px}
+.rc .tl{display:flex;gap:28px;align-items:flex-start;margin-top:26px;page-break-inside:avoid}
+.rc .tlt{display:flex;gap:18px;flex:1;min-width:0;align-items:stretch}
+.rc .line{position:relative;width:14px;flex:none;margin-top:6px}
+.rc .line:before{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:2px;background:#111}
+.rc .line i{position:absolute;left:0;width:14px;height:14px;background:#fff;border:2px solid #111;box-sizing:border-box}
+.rc .line .o{top:0;border-radius:50%}.rc .line .q{bottom:0;left:0;position:absolute}
+.rc .stops{display:flex;flex-direction:column;gap:26px;overflow-wrap:anywhere}
+.rc .stops b{font-size:16px}
+.rc .map{width:48%;border-radius:14px;object-fit:cover}
+.rc .driver{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #e6e6e6;border-radius:14px;padding:16px;margin-top:24px;font-size:16px;break-inside:avoid}
+.rc .driver .rating{white-space:nowrap}
+.rc .history{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:20px;padding:16px 0;font-size:16px}
+.rc .history a{color:inherit;font-weight:600}
+.rc a.help-icon{text-decoration:none;color:#fff}
+@media screen and (max-width:700px){
+  #doc.rc{padding:28px 24px;font-size:16px}
+  .rc h1{font-size:34px;margin-top:30px;letter-spacing:-1px}
+  .rc .sub{font-size:17px}
+  .rc .tot{font-size:28px;gap:12px}
+  .rc .li,.rc .pay{font-size:16px;gap:12px}
+  .rc .pay small,.rc .rtop .fh{font-size:14px}
+  .rc .pay .pi{margin-right:12px}
+  .rc .tl{flex-direction:column}
+  .rc .map{width:100%}
+}
+@media print{
+  #doc.rc{max-width:none;border:0;padding:0;font-size:12pt}
+  .rc .rtop img{width:52pt;margin-top:5pt}
+  #doc.rc .rtop .uber-wordmark{font-size:24pt;margin-top:5pt}
+  .rc .rtop .fh{font-size:10pt}
+  .rc h1{font-size:30pt;margin:26pt 0 4pt;letter-spacing:-.8pt}
+  .rc .sub{font-size:13pt;margin-bottom:8pt}
+  .rc .tot{font-size:24pt;padding:16pt 0 12pt}
+  .rc .li{font-size:12pt;line-height:17pt;padding:9pt 0}
+  .rc .li.first{padding-top:24pt;padding-bottom:4pt}
+  .rc .li.last{padding-bottom:12pt}
+  .rc h2.pg{font-size:17pt;margin:12pt 0 13pt;break-after:avoid}
+  .rc .pay{font-size:12pt;line-height:16pt;padding:9pt 0}
+  .rc .pay small,.rc small{font-size:10pt;line-height:14pt}
+  .rc .pay .pi{width:25pt;height:24pt;flex-basis:25pt;margin-right:13pt}
+  .rc .nota{font-size:10pt;margin:12pt 0}
+  .rc .cat img,.rc .cat svg{width:50pt;height:50pt}
+  .rc .cat b{font-size:12pt}
+}
+
+/* Controles y listados para teléfonos. */
+@media screen and (max-width:600px){
+  header{padding:12px 14px;gap:8px}
+  header h1{width:100%;font-size:20px}
+  header nav{display:flex;width:100%;gap:4px;overflow-x:auto}
+  nav button{flex:1;min-height:44px;padding:8px 10px;white-space:nowrap;font-size:13px}
+  main{margin:12px auto;padding:0 10px}
+  .card{padding:14px;margin-bottom:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid>*{min-width:0}
+  input,select,textarea{font-size:16px;min-height:44px;min-width:0}
+  input[type=checkbox]{min-height:0}
+  button.b{min-height:44px}
+  button.sm{min-height:38px}
+  .importes-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .importes-grid>*{min-width:0}
+  .importes-grid input{padding:8px}
+  .importes-grid .opciones-cobro{grid-column:1/-1}
+  .recorrido-total{gap:8px}
+  .recorrido-total #f-intercambiar{width:100%}
+  .row button.b{flex:1 1 100%;text-align:center}
+  #guardados-body tr,#l-body tr{display:block;border:1px solid var(--bd);border-radius:8px;padding:10px;margin:8px 0}
+  #guardados-body td,#l-body td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right;white-space:normal!important;overflow-wrap:anywhere}
+  #guardados-body td::before,#l-body td::before{content:attr(data-label);color:var(--mut);font-weight:600;text-align:left;flex:none}
+  #guardados-body td:last-child,#l-body td:last-child{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;padding-top:8px}
+  #guardados-body td:last-child::before,#l-body td:last-child::before{display:none}
+  #guardados-body td:last-child button,#l-body td:last-child button{flex:1;min-width:70px}
+  #t-nuevo table:has(#guardados-body) thead,#t-viajes table:has(#l-body) thead{display:none}
+  #t-viajes table:has(#l-body) tfoot{display:table-row-group}
+  #t-viajes table:has(#l-body) tfoot th{font-size:11px;padding:5px 2px}
+  #doc:not(.rc){padding:18px 14px;overflow-x:auto}
+}
+@media screen and (max-width:350px){.grid,.importes-grid{grid-template-columns:minmax(0,1fr)}.grid .span2,.importes-grid .opciones-cobro{grid-column:1}}
+
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitulo">Uber</h1>
+  <nav>
+    <button data-t="nuevo" class="on">Nuevo viaje</button>
+    <button data-t="viajes">Viajes y reportes</button>
+    <button data-t="config">Uber</button>
+  </nav>
+</header>
+<main>
+
+<!-- CONFIG -->
+<section id="t-config" class="hide">
+  <div class="card">
+    <h2>Datos de tu remisería (salen en todos los comprobantes)</h2>
+    <div class="grid">
+      <div><label>Nombre comercial</label><input id="c-nombre"></div>
+      <div><label>CUIT</label><input id="c-cuit"></div>
+      <div><label>Teléfono</label><input id="c-tel"></div>
+      <div><label>Email</label><input id="c-mail"></div>
+      <div class="span2"><label>Dirección</label><input id="c-dir"></div>
+      <div><label>Color de marca</label><input id="c-color" type="color" value="#1f6feb"></div>
+      <div><label>Logo alternativo (se usa solo si falta img/remiseria.png)</label><input id="c-logo" type="file" accept="image/*"></div>
+      <div><label>Ícono MP alternativo (solo si falta img/pago_mercadopago.png)</label><input id="c-mp" type="file" accept="image/*"></div>
+      <div style="align-self:end"><button class="b s" id="c-quitamp">Quitar ícono MP</button></div>
+      <div class="span2"><label>Texto al pie del comprobante</label><input id="c-pie" placeholder="Gracias por viajar con nosotros"></div>
+      <div><label>Próximo Nº de comprobante</label><input id="c-nro" type="number" min="1" value="1"></div>
+      <div><label>Prefijo de numeración</label><input id="c-pref" value="0001"></div>
+    </div>
+    <div class="row"><button class="b" id="c-save">Guardar</button><button class="b s" id="c-quitalogo">Quitar logo</button></div>
+  </div>
+  <div class="card">
+    <h2>Copia de seguridad</h2>
+    <p class="muted">Los datos quedan guardados en este navegador. Hacé un respaldo de vez en cuando.</p>
+    <div class="row">
+      <button class="b s" id="bk-exp">Descargar respaldo (.json)</button>
+      <input type="file" id="bk-imp" accept=".json" style="width:auto">
+    </div>
+  </div>
+</section>
+
+<!-- NUEVO VIAJE -->
+<section id="t-nuevo">
+  <div class="card">
+    <h2 id="f-titulo">Nuevo viaje</h2>
+    <input type="hidden" id="f-id">
+    <div class="grid">
+      <div><label>Fecha</label><input id="f-fecha" type="date"></div>
+      <div><label for="f-turno">Turno</label><select id="f-turno"><option value="manana">Mañana (8:00 a 8:15)</option><option value="tarde">Tarde (16:23 a 18:46)</option></select></div>
+      <div><label for="f-hs">Hora de salida</label><div style="display:flex;gap:6px"><input id="f-hs" type="time"><button type="button" id="f-sortear-hora" class="b s" aria-label="Sortear otra hora de salida" title="Sortear otra hora de salida" style="padding:6px 10px;font-size:20px">🎲</button></div></div>
+      <div><label>Hora de llegada</label><input id="f-hl" readonly type="time"><small id="f-duracion-info" class="muted"></small></div>
+      <div><label>Pasajero / cliente</label><input id="f-cli" list="dl-cli" autocomplete="off"><datalist id="dl-cli"></datalist></div>
+      <div><label>Kilómetros</label><input id="f-km" readonly type="number" step="0.01" min="0"></div>
+      <div><label for="f-cond">Conductor</label><div style="display:flex;gap:6px"><input id="f-cond" list="dl-cond"><button type="button" id="f-sortear-cond" class="b s" aria-label="Sortear otro conductor" title="Sortear otro conductor" style="padding:6px 10px;font-size:20px">🎲</button></div><datalist id="dl-cond"></datalist></div>
+      <div><label>Medio de pago</label>
+        <select id="f-pago"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option><option>Cuenta corriente</option></select></div>
+      <div><label>Categoría</label>
+        <select id="f-cat"><option>Estándar</option><option>Comfort</option><option>Premium</option><option>Utilitario</option></select></div>
+      <div class="span2"><label for="f-sentido">Elegir recorrido</label><select id="f-sentido"><option value="">Elegí un recorrido o escribí las direcciones</option><option value="ida">Ida: Yapeyú → Otto Krause</option><option value="vuelta">Vuelta: Otto Krause → Yapeyú</option><option value="otro">Otro recorrido</option></select></div>
+      <div class="recorrido-resumen">
+        <div class="recorrido-direcciones">
+          <div><label for="f-or">Origen</label><input id="f-or" list="dl-dir" autocomplete="off"></div>
+          <div><label for="f-de">Destino</label><input id="f-de" list="dl-dir" autocomplete="off"><datalist id="dl-dir"></datalist></div>
+        </div>
+        <div class="recorrido-total">
+          <button type="button" class="b s sm" id="f-intercambiar" aria-label="Intercambiar origen y destino">⇅ Intercambiar origen y destino</button>
+          <div class="resumen-total"><small>Total del comprobante</small><span class="tot" id="f-total">$ 0,00</span></div>
+        </div>
+      </div>
+
+    </div>
+    <h2 style="margin-top:14px">Importes ($)</h2>
+    <div class="importes-grid">
+      <div><label>Tarifa del viaje</label><input class="imp" id="f-tarifa" readonly type="number" step="0.01"></div>
+      <div><label>Cargo de servicio</label><input class="imp" id="f-serv" readonly type="number" step="0.01"></div>
+      <div><label>Peajes</label><input class="imp" id="f-peaje" readonly type="number" step="0.01"></div>
+      <div><label for="f-espera">Importe por espera ($)</label><input class="imp" id="f-espera" readonly type="number" step="0.01"><small id="f-espera-info" class="muted"></small></div>
+      <div><label for="f-espera-min">Minutos de espera estimados</label><input id="f-espera-min" readonly type="number" min="0" step="1"></div>
+      <div><label for="f-espera-tasa">Importe de espera por minuto ($)</label><input id="f-espera-tasa" type="number" min="0" step="0.01" placeholder="Ingresar tarifa"></div>
+      <div><label>Otros (usar negativo para descuento)</label><input class="imp" id="f-otros" type="number" step="0.01"></div>
+      <div class="opciones-cobro"><label>Mostrar en el detalle y cobrar al finalizar el viaje (2º pago, a la hora de llegada)</label>
+        <label style="display:inline;color:var(--tx);font-size:14px"><input type="checkbox" id="f-cesp" checked style="width:auto"> Tiempo de espera</label>
+        &nbsp;&nbsp;<label style="display:inline;color:var(--tx);font-size:14px"><input type="checkbox" id="f-cpea" checked style="width:auto"> Peajes</label></div>
+      
+      <div><label>Detalle de peajes (opcional)</label><input id="f-peajedet" readonly placeholder="Ej: Peaje Pilar Oeste"><small id="f-peaje-info" class="muted"></small></div>
+    </div>
+    <div style="margin-top:18px"><div class="span2"><label>Mapa del recorrido (tocá la imagen para cambiarla)</label><input id="f-mapa" type="file" accept="image/*"><small id="f-mapa-info" class="muted"></small><button type="button" id="f-mapa-btn" class="hide" aria-label="Cambiar imagen del mapa" style="display:none;padding:0;border:0;background:none;cursor:pointer;margin-top:10px"><img id="f-mapa-preview" alt="Mapa del recorrido" style="display:block;max-width:100%;width:300px;height:auto;border-radius:8px"></button></div></div>
+    <div class="row">
+      <button class="b" id="f-guardar">Guardar y ver comprobante</button>
+      <button class="b s" id="f-limpiar">Nuevo viaje en blanco</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Comprobantes guardados</h2>
+    <p class="muted">Abrí un viaje guardado para consultar su comprobante o volver a imprimirlo como PDF.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Fecha del viaje</th><th>Creado</th><th>Pasajero</th><th>Recorrido</th><th class="n">Total</th><th></th></tr></thead><tbody id="guardados-body"></tbody></table></div>
+  </div>
+</section>
+
+<!-- LISTADO -->
+<section id="t-viajes" class="hide">
+  <div class="card">
+    <h2>Viajes</h2>
+    <div class="grid">
+      <div><label>Mes</label><input id="l-mes" type="month"></div>
+      <div><label>Cliente (contiene)</label><input id="l-cli"></div>
+      <div><label>Conductor</label><select id="l-cond"><option value="">Todos</option></select></div>
+    </div>
+    <div class="row">
+      <button class="b" id="l-rep">Reporte del período (PDF)</button>
+      <button class="b s" id="l-csv">Exportar CSV</button>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Nº</th><th>Fecha</th><th>Cliente</th><th>Conductor</th><th class="n">Km</th><th class="n">Total</th><th></th></tr></thead>
+      <tbody id="l-body"></tbody>
+      <tfoot><tr><th colspan="4">Totales</th><th class="n" id="l-tkm"></th><th class="n" id="l-tt"></th><th></th></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<!-- VISTA DOCUMENTO -->
+<section id="vista" class="hide">
+  <div id="docwrap">
+    <div class="card noprint"><div class="row" style="margin:0">
+      <button class="b" onclick="window.print()">Imprimir / Guardar como PDF</button>
+      <button class="b s" id="v-volver">Volver</button>
+    </div></div>
+    <div id="doc"></div>
+  </div>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const K='remiseria_v1';
+let db=JSON.parse(localStorage.getItem(K)||'null')||{cfg:{nombre:'Uber',cuit:'',tel:'',mail:'',dir:'',color:'#1f6feb',logo:'',pie:'Gracias por viajar con nosotros',nro:1,pref:'0001'},viajes:[]};
+const save=()=>localStorage.setItem(K,JSON.stringify(db));
+const money=n=>'$ '+(Number(n)||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=id=>parseFloat($(id).value)||0;
+const fdate=d=>{if(!d)return'';const[y,m,dd]=d.split('-');const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return `${+dd} ${M[m-1]} ${y}`};
+const nroStr=v=>`${v.pref}-${String(v.nro).padStart(8,'0')}`;
+let prevTab='nuevo';
+
+function tab(t){
+  ['config','nuevo','viajes','vista'].forEach(x=>$('#t-'+x)?.classList.toggle('hide',x!==t));
+  $('#vista').classList.toggle('hide',t!=='vista');
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t!=='vista')prevTab=t;
+  if(t==='viajes')renderList();
+  if(t==='nuevo')renderGuardados();
+}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#v-volver').onclick=()=>tab(prevTab);
+
+/* ---- Config ---- */
+function loadCfg(){
+  const c=db.cfg;
+  if(!c.nombre || /^mi remiser[ií]a$/i.test(c.nombre.trim())){c.nombre='Uber';save();}
+  $('#c-nombre').value=c.nombre;$('#c-cuit').value=c.cuit;$('#c-tel').value=c.tel;$('#c-mail').value=c.mail;
+  $('#c-dir').value=c.dir;$('#c-color').value=c.color;$('#c-pie').value=c.pie;$('#c-nro').value=c.nro;$('#c-pref').value=c.pref;
+  document.documentElement.style.setProperty('--c',c.color);
+  $('#hTitulo').textContent=c.nombre||'Uber';
+}
+$('#c-save').onclick=()=>{
+  Object.assign(db.cfg,{nombre:$('#c-nombre').value,cuit:$('#c-cuit').value,tel:$('#c-tel').value,mail:$('#c-mail').value,
+    dir:$('#c-dir').value,color:$('#c-color').value,pie:$('#c-pie').value,nro:+$('#c-nro').value||1,pref:$('#c-pref').value||'0001'});
+  save();loadCfg();alert('Guardado');
+};
+$('#c-logo').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{db.cfg.logo=r.result;save();alert('Logo cargado')};r.readAsDataURL(f);
+};
+$('#c-mp').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image(),r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const L=96,cv=document.createElement('canvas');cv.width=cv.height=L;
+    const k=Math.max(L/img.width,L/img.height),w=img.width*k,h=img.height*k;
+    cv.getContext('2d').drawImage(img,(L-w)/2,(L-h)/2,w,h);
+    db.cfg.iconoMP=cv.toDataURL('image/png');save();alert('Ícono de Mercado Pago cargado')};img.src=r.result};
+  r.readAsDataURL(f);
+};
+$('#c-quitamp').onclick=()=>{delete db.cfg.iconoMP;$('#c-mp').value='';save();alert('Se usará el ícono por defecto')};
+$('#c-quitalogo').onclick=()=>{db.cfg.logo='';save();};
+$('#bk-exp').onclick=()=>download('respaldo-remiseria.json',JSON.stringify(db),'application/json');
+$('#bk-imp').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.cfg||!d.viajes)throw 0;
+    if(confirm('Esto reemplaza los datos actuales. ¿Continuar?')){db=d;save();loadCfg();renderConds();alert('Respaldo restaurado')}}catch{alert('Archivo inválido')}};
+  r.readAsText(f);
+};
+function download(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();}
+
+/* ---- Form ---- */
+const total=v=>(+v.tarifa||0)+(+v.serv||0)+(+v.peaje||0)+(+v.espera||0)+(+v.otros||0);
+const calc=()=>$('#f-total').textContent=money(['#f-tarifa','#f-serv','#f-peaje','#f-espera','#f-otros'].reduce((s,i)=>s+num(i),0));
+$$('.imp').forEach(i=>i.oninput=calc);
+function calcularEspera(){
+  const min=$('#f-espera-min').value,tasa=$('#f-espera-tasa').value;
+  if(min===''||tasa===''){$('#f-espera-info').textContent='Ingresá el importe por minuto para calcular la espera.';return;}
+  $('#f-espera').value=Math.round(Math.max(0,Number(min))*Math.max(0,Number(tasa))); 
+  $('#f-espera-info').textContent='Importe estimado a partir de minutos y tarifa por minuto.';calc();
+}
+['#f-espera-min','#f-espera-tasa'].forEach(id=>$(id).addEventListener('input',calcularEspera));
+const F={fecha:'#f-fecha',turno:'#f-turno',hs:'#f-hs',hl:'#f-hl',cli:'#f-cli',or:'#f-or',de:'#f-de',km:'#f-km',cond:'#f-cond',
+  pago:'#f-pago',cat:'#f-cat',esperaMin:'#f-espera-min',esperaTasa:'#f-espera-tasa',tarifa:'#f-tarifa',serv:'#f-serv',peaje:'#f-peaje',espera:'#f-espera',otros:'#f-otros',peajedet:'#f-peajedet'};
+const conductoresEjemplo=['Mariano (4,99 ★, 2 nov)','Mariano (5,00 ★, 24 nov)','Lucas Pablo (4,98 ★)','Roberto Eduardo (4,94 ★)','Fabricio Nahuel (4,95 ★)','Ramón Alexander (4,97 ★)','Martín Adrián (4,99 ★)','Roverts Jhonns (4,92 ★)','Ulises Federico (4,99 ★)','Guillermo Gabriel (5,00 ★)','Ángel Damián (4,99 ★)','Mario Nicolás (4,94 ★)','Alberto (4,92 ★)','Carlos Ángel (4,96 ★)'];
+$('#f-sortear-cond').onclick=()=>{
+  const actual=$('#f-cond').value;
+  const opciones=conductoresEjemplo.filter(c=>c!==actual);
+  if(opciones.length)$('#f-cond').value=opciones[Math.floor(Math.random()*opciones.length)];
+};
+const direccionesEjemplo=['Yapeyú 50, C1202ACB Cdad. Autónoma de Buenos Aires, Argentina','B1667GYJ, Otto Krause 4950, B1667GYF Área de Promoción El Triángulo, Provincia de Buenos Aires, Argentina'];
+const conductoresPorViaje={
+ '2026-11-02_ida':'Mariano (4,99 ★, 2 nov)','2026-11-02_vuelta':'Lucas Pablo (4,98 ★)',
+ '2026-11-03_ida':'Roberto Eduardo (4,94 ★)',
+ '2026-11-04_ida':'Ramón Alexander (4,97 ★)','2026-11-04_vuelta':'Martín Adrián (4,99 ★)',
+ '2026-11-17_ida':'Roverts Jhonns (4,92 ★)','2026-11-17_vuelta':'Ulises Federico (4,99 ★)',
+ '2026-11-18_ida':'Guillermo Gabriel (5,00 ★)','2026-11-18_vuelta':'Ángel Damián (4,99 ★)',
+ '2026-11-24_ida':'Mariano (5,00 ★, 24 nov)','2026-11-24_vuelta':'Mario Nicolás (4,94 ★)',
+ '2026-11-30_ida':'Alberto (4,92 ★)','2026-11-30_vuelta':'Carlos Ángel (4,96 ★)'
+};
+const importesEjemplo={
+ '2026-11-02_ida':[71611,1961,15085,616,'Toll PeritoMoreno 16 Westbound'],
+ '2026-11-02_vuelta':[44749,2105,5221,0,'Toll Retiro 14 East bound'],
+ '2026-11-03_ida':[46014,2153,2400,0,'Toll Ramal Pilar West Bound'],
+ '2026-11-04_ida':[42634,1989,5274,717,'Toll Telepeaje Illia 4 North to South Bound'],
+ '2026-11-04_vuelta':[47585,2103,5274,670,'Toll Escobar-Campana 9/14 Eastbound'],
+ '2026-11-17_ida':[88994,2010,5274,0,''],
+ '2026-11-17_vuelta':[44679,2108,5274,732,''],
+ '2026-11-18_ida':[51631,2155,5274,149,''],
+ '2026-11-18_vuelta':[39438,1955,2400,165,''],
+ '2026-11-24_ida':[53397,2056,5274,61,''],
+ '2026-11-24_vuelta':[40334,1984,2400,529,''],
+ '2026-11-30_ida':[76624,2049,5274,255,''],
+ '2026-11-30_vuelta':[40242,2047,5274,1402,'']
+};
+function mostrarMapa(src){const img=$('#f-mapa-preview'),btn=$('#f-mapa-btn');if(src){img.src=src;btn.classList.remove('hide');btn.style.display='block';}else{img.removeAttribute('src');btn.classList.add('hide');btn.style.display='none';}}
+$('#f-mapa-btn').onclick=()=>$('#f-mapa').click();
+const duracionesReferencia={
+ '2026-11-02_ida':63,'2026-11-02_vuelta':78,'2026-11-03_ida':65,
+ '2026-11-04_ida':57,'2026-11-04_vuelta':95,'2026-11-17_ida':57,'2026-11-17_vuelta':74,
+ '2026-11-18_ida':73,'2026-11-18_vuelta':80,'2026-11-24_ida':72,'2026-11-24_vuelta':68,
+ '2026-11-30_ida':76,'2026-11-30_vuelta':57
+};
+const mapasEjemplo=[{"tipo":"ida","km":67.28,"ruta":"mapas/2026-11-02_ida_67.28km.png"},{"tipo":"vuelta","km":43.54,"ruta":"mapas/2026-11-02_vuelta_43.54km.png"},{"tipo":"ida","km":38.91,"ruta":"mapas/2026-11-03_ida_38.91km.png"},{"tipo":"ida","km":42.74,"ruta":"mapas/2026-11-04_ida_42.74km.png"},{"tipo":"vuelta","km":44.43,"ruta":"mapas/2026-11-04_vuelta_44.43km.png"},{"tipo":"ida","km":45.12,"ruta":"mapas/2026-11-17_ida_45.12km.png"},{"tipo":"vuelta","km":43.77,"ruta":"mapas/2026-11-17_vuelta_43.77km.png"},{"tipo":"ida","km":45.13,"ruta":"mapas/2026-11-18_ida_45.13km.png"},{"tipo":"vuelta","km":40.13,"ruta":"mapas/2026-11-18_vuelta_40.13km.png"},{"tipo":"ida","km":68.18,"ruta":"mapas/2026-11-24_ida_68.18km.png"},{"tipo":"vuelta","km":40.6,"ruta":"mapas/2026-11-24_vuelta_40.60km.png"},{"tipo":"ida","km":45.56,"ruta":"mapas/2026-11-30_ida_45.56km.png"},{"tipo":"vuelta","km":43.79,"ruta":"mapas/2026-11-30_vuelta_43.79km.png"}];
+function direccionCompleta(valor){
+  const texto=String(valor||'').trim();
+  return /^B1667GYJ,\s*Otto Krause 4950,\s*B1667GYF\s*$/i.test(texto)?direccionesEjemplo[1]:texto;
+}
+let mapaTmp,mapaAutomatico=false,kmAutomatico=null,duracionEjemplo=60;
+function direccionConocida(valor){
+  const t=valor.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  if(t.includes('yapeyu')&&t.includes('50'))return 0;
+  if(t.includes('otto krause')&&t.includes('4950'))return 1;
+  return -1;
+}
+function completarRecorrido(campo){
+  const origen=$('#f-or'),destino=$('#f-de'),esOrigen=campo===origen;
+  const elegida=direccionConocida(campo.value);
+  if(elegida<0){
+    if(mapaAutomatico){mapaTmp=null;mapaAutomatico=false;if(Number($('#f-km').value)===kmAutomatico)$('#f-km').value='';kmAutomatico=null;$('#f-mapa-info').textContent='';mostrarMapa(null);}
+    return;
+  }
+  const otro=esOrigen?destino:origen;
+  otro.value=direccionesEjemplo[1-elegida];
+  const tipo=direccionConocida(origen.value)===0?'ida':'vuelta';
+  const candidatos=mapasEjemplo.filter(m=>m.tipo===tipo);
+  const mapa=candidatos[Math.floor(Math.random()*candidatos.length)];
+  mapaTmp=mapa.ruta;mapaAutomatico=true;
+  const variacion=.95+Math.random()*.10;
+  kmAutomatico=+(mapa.km*variacion).toFixed(2);
+  const clave=mapa.ruta.match(/(\d{4}-\d{2}-\d{2}_(?:ida|vuelta))/)[1];
+  duracionEjemplo=Math.round(duracionesReferencia[clave]*variacion);
+  $('#f-km').value=kmAutomatico;
+  llegadaAutomatica();
+  if(!$('#f-cond').value.trim())$('#f-cond').value=conductoresPorViaje[clave]||'';
+  const [tarifa,serv,peaje,espera,detalle]=importesEjemplo[clave];
+  $('#f-tarifa').value=Math.round(tarifa*variacion);$('#f-serv').value=serv;$('#f-peaje').value=peaje;
+  $('#f-espera-min').value=5+Math.floor(Math.random()*6);
+  $('#f-espera').value=espera;$('#f-otros').value=0;$('#f-peajedet').value=detalle;
+  $('#f-peaje-info').textContent=detalle?'Peaje indicado en el PDF del mapa seleccionado.':'El PDF del mapa seleccionado solo indica «Peaje», sin nombre.';
+  if($('#f-espera-tasa').value!=='')calcularEspera();
+  else{
+    $('#f-espera').value=61+Math.floor(Math.random()*(3157-61+1));
+    $('#f-espera-info').textContent='Importe estimado aleatoriamente entre $ 61 y $ 3.157, según los importes de espera observados en los PDF; no representa una tarifa por minuto.';
+  }
+  calc();
+  mostrarMapa(mapa.ruta);
+  $('#f-mapa').value='';
+  $('#f-mapa-info').textContent='Mapa de ejemplo seleccionado ('+tipo+', '+mapa.km.toFixed(2)+' km originales; kilómetros y duración ajustados hasta un 5 %). La tarifa varía con el recorrido; peaje y cuota corresponden al comprobante de referencia del '+clave.slice(0,10)+'. Verificá los importes reales.';
+}
+function actualizarSentido(){
+  const origen=$('#f-or').value.trim(),destino=$('#f-de').value.trim();
+  const a=direccionConocida(origen),b=direccionConocida(destino);
+  $('#f-sentido').value=!origen&&!destino?'':a===0&&b===1?'ida':a===1&&b===0?'vuelta':'otro';
+}
+['#f-or','#f-de'].forEach(selector=>$(selector).addEventListener('change',e=>{completarRecorrido(e.target);actualizarSentido();}));
+$('#f-sentido').addEventListener('change',e=>{
+  if(e.target.value!=='ida'&&e.target.value!=='vuelta')return;
+  $('#f-or').value=direccionesEjemplo[e.target.value==='ida'?0:1];
+  completarRecorrido($('#f-or'));actualizarSentido();
+});
+$('#f-intercambiar').addEventListener('click',()=>{
+  const origen=$('#f-or'),destino=$('#f-de'),anterior=origen.value;
+  origen.value=destino.value;destino.value=anterior;
+  const a=direccionConocida(origen.value),b=direccionConocida(destino.value);
+  if(a>=0&&b>=0&&a!==b)completarRecorrido(origen);
+  else if(mapaAutomatico){mapaTmp=null;mapaAutomatico=false;if(Number($('#f-km').value)===kmAutomatico)$('#f-km').value='';kmAutomatico=null;mostrarMapa(null);$('#f-mapa-info').textContent='Recorrido cambiado: cargá un mapa y verificá los importes.';}
+  actualizarSentido();
+});
+function llegadaAutomatica(){
+  const hs=$('#f-hs').value;
+  if(!hs){$('#f-hl').value='';return;}
+  if(!Number.isFinite(duracionEjemplo)){$('#f-hl').value='';$('#f-duracion-info').textContent='Elegí un recorrido para calcular la duración.';return;}
+  $('#f-duracion-info').textContent='Duración estimada: '+duracionEjemplo+' minutos';
+  const [h,m]=hs.split(':').map(Number),fin=(h*60+m+duracionEjemplo)%1440;
+  $('#f-hl').value=String(Math.floor(fin/60)).padStart(2,'0')+':'+String(fin%60).padStart(2,'0');
+}
+function sortearHoraTurno(){
+  const tarde=$('#f-turno').value==='tarde';
+  const minimo=tarde?16*60+23:8*60,maximo=tarde?18*60+46:8*60+15;
+  const minutos=minimo+Math.floor(Math.random()*(maximo-minimo+1));
+  $('#f-hs').value=String(Math.floor(minutos/60)).padStart(2,'0')+':'+String(minutos%60).padStart(2,'0');
+  llegadaAutomatica();
+}
+$('#f-turno').addEventListener('change',sortearHoraTurno);
+$('#f-sortear-hora').addEventListener('click',sortearHoraTurno);
+$('#f-hs').addEventListener('change',llegadaAutomatica);
+$('#f-mapa').onchange=e=>{
+  const f=e.target.files[0];if(!f){mapaTmp=undefined;mapaAutomatico=false;$('#f-mapa-info').textContent='';mostrarMapa(null);return;}
+  mapaAutomatico=false;$('#f-mapa-info').textContent='Mapa cargado manualmente.';$('#f-peaje-info').textContent='Mapa cambiado: verificá que el nombre y el importe del peaje correspondan al recorrido.';
+  const img=new Image(),r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const k=Math.min(1,900/img.width),cv=document.createElement('canvas');
+    cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    mapaTmp=cv.toDataURL('image/jpeg',.8);mostrarMapa(mapaTmp)};img.src=r.result};r.readAsDataURL(f);
+};
+function limpiar(){
+  $('#f-id').value='';$('#f-titulo').textContent='Nuevo viaje';$('#f-sentido').value='';
+  for(const k in F){const el=$(F[k]);el.value=el.tagName==='SELECT'?el.options[0].value:'';}
+  $('#f-espera-info').textContent='Ingresá el importe por minuto para calcular la espera.';$('#f-peaje-info').textContent='';$('#f-cli').value='Sharon';$('#f-cond').value=conductoresEjemplo[Math.floor(Math.random()*conductoresEjemplo.length)];$('#f-pago').value='Mercado Pago';$('#f-cat').value='Comfort';$('#f-turno').value='manana';duracionEjemplo=60;sortearHoraTurno();
+  $('#f-fecha').value=new Date().toISOString().slice(0,10);$('#f-cesp').checked=true;$('#f-cpea').checked=true;$('#f-mapa').value='';$('#f-mapa-info').textContent='';mostrarMapa(null);mapaTmp=undefined;mapaAutomatico=false;duracionEjemplo=60;calc();
+}
+$('#f-limpiar').onclick=limpiar;
+$('#f-guardar').onclick=()=>{
+  const v={};for(const k in F)v[k]=$(F[k]).value;
+  if(!v.fecha||!v.or||!v.de){alert('Completá fecha, origen y destino');return;}
+  v.cesp=$('#f-cesp').checked;v.cpea=$('#f-cpea').checked;v.duracionMin=Number.isFinite(duracionEjemplo)?duracionEjemplo:null;
+  ['km','tarifa','serv','peaje','espera','otros'].forEach(k=>v[k]=parseFloat(v[k])||0);
+  const id=$('#f-id').value;
+  if(id){const o=db.viajes.find(x=>x.id===id);Object.assign(o,v);if(mapaTmp!==undefined)o.mapa=mapaTmp;}
+  else{if(mapaTmp!==undefined)v.mapa=mapaTmp;v.creadoEn=new Date().toISOString();v.id=crypto.randomUUID();v.nro=db.cfg.nro++;v.pref=db.cfg.pref;db.viajes.push(v);}
+  save();renderConds();
+  const sel=id||v.id;$('#f-id').value=sel;$('#f-titulo').textContent='Editando comprobante '+nroStr(db.viajes.find(x=>x.id===sel));mapaTmp=undefined;verComprobante(sel);
+};
+function editar(id){
+  const v=db.viajes.find(x=>x.id===id);limpiar();
+  for(const k in F)$(F[k]).value=(k==='or'||k==='de')?direccionCompleta(v[k]):v[k]??'';
+  if(!v.turno)$('#f-turno').value=v.hs&&Number(v.hs.slice(0,2))>=12?'tarde':'manana';
+  if(Number.isFinite(v.duracionMin))duracionEjemplo=v.duracionMin;
+  else if(v.hs&&v.hl){const a=v.hs.split(':').map(Number),b=v.hl.split(':').map(Number);duracionEjemplo=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;}
+  llegadaAutomatica();
+  $('#f-id').value=id;$('#f-titulo').textContent='Editando comprobante '+nroStr(v);$('#f-cesp').checked=v.cesp!==false;$('#f-cpea').checked=v.cpea!==false;mapaTmp=undefined;mapaAutomatico=false;$('#f-mapa-info').textContent=v.mapa?'Este viaje tiene un mapa guardado.':'';mostrarMapa(v.mapa);actualizarSentido();$('#f-espera-info').textContent=v.esperaTasa!==undefined&&v.esperaTasa!==''?'Espera calculada o ajustada para este viaje.':'Ingresá el importe por minuto para calcular la espera.';calc();tab('nuevo');
+}
+function renderConds(){
+  const cs=[...new Set(db.viajes.map(v=>v.cond).filter(Boolean))].sort();
+  const cur=$('#l-cond').value;
+  $('#l-cond').innerHTML='<option value="">Todos</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#l-cond').value=cs.includes(cur)?cur:'';
+  $('#dl-cond').innerHTML=[...new Set([...conductoresEjemplo,...cs])].map(c=>`<option value="${esc(c)}">`).join('');
+  const top=(vals)=>{const m={};vals.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.keys(m).sort((a,b)=>m[b]-m[a]);};
+  const opts=a=>a.map(x=>`<option value="${esc(x)}">`).join('');
+  $('#dl-cli').innerHTML=opts(top(db.viajes.map(v=>v.cli)));
+  $('#dl-dir').innerHTML=opts([...new Set([...direccionesEjemplo,...top(db.viajes.flatMap(v=>[direccionCompleta(v.or),direccionCompleta(v.de)]))])]);
+  renderGuardados();
+}
+
+function fechaCreacion(valor){
+  if(!valor)return 'No registrada';
+  const fecha=new Date(valor);if(Number.isNaN(fecha.getTime()))return 'No registrada';
+  return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(fecha);
+}
+function renderGuardados(){
+  const viajes=[...db.viajes].reverse();
+  $('#guardados-body').innerHTML=viajes.map(v=>`<tr><td data-label="Viaje">${esc(fdate(v.fecha))} ${esc(v.hs||'')}</td><td data-label="Creado">${esc(fechaCreacion(v.creadoEn))}</td><td data-label="Pasajero">${esc(v.cli||'—')}</td><td data-label="Recorrido">${esc(direccionCompleta(v.or))} → ${esc(direccionCompleta(v.de))}</td><td data-label="Total" class="n">${money(total(v))}</td><td style="white-space:nowrap"><button type="button" class="b s sm" data-a="abrir" data-i="${esc(v.id)}">Abrir</button> <button type="button" class="b s sm" data-a="pdf" data-i="${esc(v.id)}">Guardar PDF</button> <button type="button" class="b d sm" data-a="borrar" data-i="${esc(v.id)}">Borrar</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Todavía no hay viajes guardados.</td></tr>';
+}
+$('#guardados-body').onclick=async e=>{
+  const boton=e.target.closest('button[data-i]');if(!boton)return;
+  const id=boton.dataset.i, viaje=db.viajes.find(v=>v.id===id);if(!viaje)return;
+  if(boton.dataset.a==='borrar'){
+    if(!confirm('¿Borrar el comprobante del '+fdate(viaje.fecha)+' de '+(viaje.cli||'este pasajero')+'? Esta acción no se puede deshacer.'))return;
+    db.viajes=db.viajes.filter(v=>v.id!==id);save();
+    if($('#f-id').value===id)limpiar();renderConds();renderList();return;
+  }
+  verComprobante(id);
+  if(boton.dataset.a==='pdf'){
+    await document.fonts.ready;
+    await Promise.all([...$('#doc').querySelectorAll('img')].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});})));
+    window.print();
+  }
+};
+
+/* ---- Listado ---- */
+function filtrados(){
+  const m=$('#l-mes').value,c=$('#l-cli').value.toLowerCase(),d=$('#l-cond').value;
+  return db.viajes.filter(v=>(!m||v.fecha.startsWith(m))&&(!c||(v.cli||'').toLowerCase().includes(c))&&(!d||v.cond===d))
+    .sort((a,b)=>(a.fecha+(a.hs||'')).localeCompare(b.fecha+(b.hs||'')));
+}
+function renderList(){
+  const L=filtrados();
+  $('#l-body').innerHTML=L.map(v=>`<tr><td data-label="Nº">${nroStr(v)}</td><td data-label="Fecha">${fdate(v.fecha)} ${v.hs||''}</td><td data-label="Pasajero">${esc(v.cli)}</td><td data-label="Conductor">${esc(v.cond)}</td>
+    <td data-label="Km" class="n">${(+v.km||0).toFixed(1)}</td><td data-label="Total" class="n">${money(total(v))}</td>
+    <td class="n" style="white-space:nowrap"><button class="b s sm" data-a="ver" data-i="${v.id}">Ver</button>
+    <button class="b s sm" data-a="ed" data-i="${v.id}">Editar</button>
+    <button class="b d sm" data-a="del" data-i="${v.id}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Sin viajes</td></tr>';
+  $('#l-tkm').textContent=L.reduce((s,v)=>s+(+v.km||0),0).toFixed(1);
+  $('#l-tt').textContent=money(L.reduce((s,v)=>s+total(v),0));
+}
+$('#l-body').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.dataset.i;
+  if(b.dataset.a==='ver')verComprobante(id);
+  if(b.dataset.a==='ed')editar(id);
+  if(b.dataset.a==='del'&&confirm('¿Eliminar este viaje?')){db.viajes=db.viajes.filter(v=>v.id!==id);save();renderConds();renderList();}
+};
+['#l-mes','#l-cli','#l-cond'].forEach(s=>$(s).oninput=renderList);
+$('#l-csv').onclick=()=>{
+  const h=['Nro','Fecha','Salida','Llegada','Cliente','Origen','Destino','Km','Conductor','Pago','Categoria','Tarifa','Servicio','Peajes','Espera','Otros','Total'];
+  const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
+  const rows=filtrados().map(v=>[nroStr(v),v.fecha,v.hs,v.hl,v.cli,v.or,v.de,v.km,v.cond,v.pago,v.cat,v.tarifa,v.serv,v.peaje,v.espera,v.otros,total(v)].map(q).join(';'));
+  download('viajes.csv','﻿'+h.join(';')+'\n'+rows.join('\n'),'text/csv');
+};
+
+/* ---- Documentos ---- */
+function head(sub){
+  const c=db.cfg;
+  return `<div class="top"><div class="brand">${logoHTML()}<div>
+    <div class="small">${[c.cuit&&'CUIT '+esc(c.cuit),esc(c.dir),esc(c.tel),esc(c.mail)].filter(Boolean).join(' · ')}</div></div></div>
+    <div style="text-align:right">${sub}</div></div>`;
+}
+const slug=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+function logoFb(el){
+  if(db.cfg.logo){el.onerror=null;el.src=db.cfg.logo;return;}
+  const b=document.createElement('b');b.className='nm';b.textContent=db.cfg.nombre;el.replaceWith(b);
+}
+const logoHTML=()=>`<span class="uber-wordmark">Uber</span>`;
+const catHTML=c=>`<img class="cari" src="img/tiposervicio_${slug(c)}.png" alt="" onerror="this.outerHTML=CAR">`;
+const payHTML=m=>`<img class="pi" src="img/pago_${slug(m)}.png" width="36" height="36" alt="" data-m="${esc(m)}" onerror="this.outerHTML=payIconSvg(this.dataset.m)">`;
+function payIconSvg(m){
+  const w=(inner,bg)=>`<svg class="pi" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="${bg}" stroke="#2d3277" stroke-width="2"/>${inner}</svg>`;
+  if(m==='Mercado Pago'&&db.cfg.iconoMP)return `<img class="pi" src="${db.cfg.iconoMP}" width="36" height="36" style="border-radius:50%;object-fit:cover">`;
+  if(m==='Mercado Pago')return w('<path d="M7 20l5-6 5-2 4 1 5-1 3 5-4 4-3 1-3 3-3-1-2 1-4-3z" fill="#fff" stroke="#2d3277" stroke-width="1.600" stroke-linejoin="round"/><path d="M14 22l4 3M17 20l4 3M20 18l3 2" stroke="#2d3277" stroke-width="1.600" stroke-linecap="round"/>','#00b1ea');
+  if(m==='Efectivo')return w('<text x="18" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="Arial">$</text>','#2e9e5b');
+  if(m==='Tarjeta')return w('<rect x="8" y="11" width="20" height="14" rx="2" fill="#fff"/><rect x="8" y="14" width="20" height="3" fill="#2d3277"/>','#5b6bd6');
+  if(m==='Transferencia')return w('<path d="M10 14h14l-4-4M26 22H12l4 4" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>','#6b7280');
+  return w('<circle cx="18" cy="18" r="5" fill="#fff"/>','#9aa0a6');
+}
+function verComprobante(id){
+  const v=db.viajes.find(x=>x.id===id),c=db.cfg,T=total(v);
+  const items=[['Tarifa del viaje',v.tarifa,''],['Cuota de solicitud',v.serv,'https://help.uber.com/riders/article/i-was-charged-a-booking-fee?nodeId=2949c48a-dc4c-4c2b-a389-2e2f5be5b0c6'],['Tiempo de espera',v.cesp!==false?v.espera:0,'https://help.uber.com/en/riders/article/wait-time-fees-and-refunds?nodeId=469f1786-1543-4c83-abbf-ddccb7826fc2'],[v.peajedet||'Peajes',v.cpea!==false?v.peaje:0,'https://help.uber.com/riders/article/do-riders-pay-tolls-or-surcharges--?nodeId=776390a5-b197-412a-98c4-011c85799dc1'],['Otros / descuentos',v.otros,'']].filter(i=>+i[1]);
+  const conductor=String(v.cond||'').trim(),puntuacion=conductor.match(/\((\d[,.]\d{2})\s*★[^)]*\)\s*$/);
+  const nombreConductor=puntuacion?conductor.slice(0,puntuacion.index).trim():conductor;
+  const h=+(v.hs||'12').slice(0,2),franja=h<12?'esta mañana':h<19?'esta tarde':'esta noche';
+  const fc=d=>{const[y,m,dd]=d.split('-');return `${+dd}/${+m}/${y.slice(2)}`};
+  const p2=(v.cesp!==false?+v.espera||0:0)+(v.cpea!==false?+v.peaje||0:0),p1=T-p2;
+  const pagos=[...(p1?[[p1,v.hs]]:[]),...(p2?[[p2,v.hl||v.hs]]:[])];
+  const fechaLlegada=()=>{const d=new Date(v.fecha+'T12:00:00');if(v.hs&&v.hl&&v.hl<v.hs)d.setDate(d.getDate()+1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const pay=pagos.map(([m,t],i)=>`<div class="pay"><div class="l">${payHTML(v.pago)}<div><b>${esc(v.pago)}</b><small>${fc(i===pagos.length-1&&p2?fechaLlegada():v.fecha)} ${t||''}</small></div></div><div class="amount"><b>${money(m).replace('$ ','$ ')}</b></div></div>`).join('');
+  $('#doc').className='rc';
+  $('#doc').innerHTML=`<div class="rtop">${logoHTML()}
+    <div class="fh">${fdate(v.fecha)}<br>${v.hs||''}</div></div>
+    <h1>Gracias por usar Uber${v.cli?', '+esc(v.cli):''}</h1>
+    <div class="sub">Esperamos que hayas disfrutado tu viaje de ${franja}.</div>
+    <hr><div class="tot"><span>Total</span><span>${money(T)}</span></div><hr>
+    ${items.map((i,k)=>`<div class="li${k==0?' first':''}${k==items.length-1?' last':''}"><span>${esc(i[0])}${i[2]?`<a class="help-icon" href="${esc(i[2])}" target="_blank" rel="noopener noreferrer" aria-label="Más información sobre ${esc(i[0])}">?</a>`:''}</span><span>${money(i[1])}</span></div>`).join('')}
+    <hr><h2 class="pg">Pagos</h2>${pay}
+    <hr style="margin-top:14px"><p class="nota"><a href="https://riders.uber.com/trips" target="_blank" rel="noopener noreferrer">Visita la página de solicitud de viaje</a> para conocer más y obtener las facturas (cuando estén disponibles)</p>
+    <hr><p class="nota">La tarifa no incluye los cargos que puede cobrar tu banco. Si tienes preguntas, consulta directamente a tu banco.</p><hr>
+    <h2 class="pg" style="margin-top:26px">Detalles del viaje</h2>
+    <div class="cat">${catHTML(v.cat)}<div><b>${esc(v.cat)}</b><small>${(+v.km||0).toFixed(2)} kilómetros${duracion(v)}</small></div></div>
+    <div class="tl"><div class="tlt"><div class="line"><i class="o"></i><i class="q"></i></div><div class="stops">
+      <div><b>${v.hs||''}</b><small>${esc(direccionCompleta(v.or))}</small></div><div><b>${v.hl||''}</b><small>${esc(direccionCompleta(v.de))}</small></div></div></div>
+      ${v.mapa?`<img class="map" src="${v.mapa}">`:''}</div>
+    <div class="driver"><span>Viajaste con ${esc(nombreConductor||'conductor no informado')}</span>${puntuacion?`<span class="rating">${esc(puntuacion[1])} ★</span>`:''}</div>
+    <div class="history"><span>¿Quieres revisar tu historial de viajes?</span><a href="https://riders.uber.com/trips" target="_blank" rel="noopener noreferrer">Mis viajes</a></div>`;
+  tab('vista');
+}
+const CAR='<svg width="56" height="30" viewBox="0 0 56 30"><path d="M4 20c0-4 2-6 6-7l7-6c2-1.500 4-2 8-2h8c4 0 7 1.500 9 4l4 3c5 1 8 3 8 8v3H4z" fill="#d9d9d9" stroke="#aaa"/><circle cx="15" cy="24" r="4" fill="#555"/><circle cx="42" cy="24" r="4" fill="#555"/></svg>';
+function duracion(v){
+  if(!v.hs||!v.hl)return'';
+  let m=(+v.hl.slice(0,2)*60+ +v.hl.slice(3))-(+v.hs.slice(0,2)*60+ +v.hs.slice(3));if(m<0)m+=1440;
+  const hh=Math.floor(m/60),mm=m%60;return ', '+(hh?hh+(hh>1?' horas ':' hora '):'')+(mm||!hh?mm+(mm===1?' minuto':' minutos'):'');
+}
+$('#l-rep').onclick=()=>{
+  const L=filtrados();if(!L.length){alert('No hay viajes en el filtro');return;}
+  const per=$('#l-mes').value?fdate($('#l-mes').value+'-01').replace(/^1 /,''):'Todos los períodos';
+  const sum=k=>L.reduce((s,v)=>s+(+v[k]||0),0);
+  const porPago={};L.forEach(v=>porPago[v.pago]=(porPago[v.pago]||0)+total(v));
+  $('#doc').className='';
+  $('#doc').innerHTML=head(`<b>Reporte de viajes</b><div class="small">Período: ${per}</div>${$('#l-cli').value?`<div class="small">Cliente: ${esc($('#l-cli').value)}</div>`:''}${$('#l-cond').value?`<div class="small">Conductor: ${esc($('#l-cond').value)}</div>`:''}`)+
+  `<table><thead><tr><th>Nº</th><th>Fecha</th><th>Recorrido</th><th class="n">Km</th><th class="n">Total</th></tr></thead><tbody>
+   ${L.map(v=>`<tr><td>${nroStr(v)}</td><td>${fdate(v.fecha)}<br><span class="small">${v.hs||''}</span></td>
+     <td>${esc(direccionCompleta(v.or))} → ${esc(direccionCompleta(v.de))}<br><span class="small">${esc(v.cli)}${v.cond?' · '+esc(v.cond):''}</span></td>
+     <td class="n">${(+v.km||0).toFixed(1)}</td><td class="n">${money(total(v))}</td></tr>`).join('')}</tbody></table>
+   <h3>Resumen</h3><table>
+   <tr><td>Cantidad de viajes</td><td class="n">${L.length}</td></tr>
+   <tr><td>Kilómetros</td><td class="n">${sum('km').toFixed(1)}</td></tr>
+   <tr><td>Tarifas</td><td class="n">${money(sum('tarifa'))}</td></tr>
+   <tr><td>Cargos de servicio</td><td class="n">${money(sum('serv'))}</td></tr>
+   <tr><td>Peajes</td><td class="n">${money(sum('peaje'))}</td></tr>
+   <tr><td>Esperas</td><td class="n">${money(sum('espera'))}</td></tr>
+   <tr><td>Otros</td><td class="n">${money(sum('otros'))}</td></tr>
+   <tr><td><b>Total</b></td><td class="n"><b>${money(L.reduce((s,v)=>s+total(v),0))}</b></td></tr></table>
+   <h3>Por medio de pago</h3><table>${Object.entries(porPago).map(([k,x])=>`<tr><td>${esc(k)}</td><td class="n">${money(x)}</td></tr>`).join('')}</table>
+   <div class="foot">${esc(db.cfg.pie)}</div>`;
+  tab('vista');
+};
+
+loadCfg();renderConds();limpiar();
+</script>
+</body>
+</html>

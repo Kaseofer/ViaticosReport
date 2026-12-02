@@ -415,7 +415,7 @@ const conductoresPorViaje={
 };
 const importesEjemplo={
  '2026-11-02_ida':[71611,1961,5274,616,''],
- '2026-11-02_vuelta':[44749,2105,5221,0,'Toll Retiro 14 East bound'],
+ '2026-11-02_vuelta':[44749,2105,5274,0,'Toll Retiro 14 East bound'],
  '2026-11-03_ida':[46014,2153,2400,0,'Toll Ramal Pilar West Bound'],
  '2026-11-04_ida':[42634,1989,5274,717,'Toll Telepeaje Illia 4 North to South Bound'],
  '2026-11-04_vuelta':[47585,2103,5274,670,'Toll Escobar-Campana 9/14 Eastbound'],
@@ -471,7 +471,7 @@ function completarRecorrido(campo){
   $('#f-tarifa').value=Math.round(tarifa*variacion);$('#f-serv').value=serv;$('#f-peaje').value=peaje;
   $('#f-espera-min').value=5+Math.floor(Math.random()*6);
   $('#f-espera').value=espera;$('#f-otros').value=0;$('#f-peajedet').value=detalle;
-  $('#f-peaje-info').textContent=clave==='2026-11-02_ida'?'Peaje estimado según el recorrido comparable del 24 de noviembre.':detalle?'Peaje indicado en el PDF del mapa seleccionado.':'El PDF del mapa seleccionado solo indica «Peaje», sin nombre.';
+  $('#f-peaje-info').textContent='Importe de referencia estandarizado: '+(peaje===2400?'un peaje ($ 2.400)':'dos peajes ($ 5.274)')+'. Verificá el importe real.';
   if($('#f-espera-tasa').value!=='')calcularEspera();
   else{
     $('#f-espera').value=61+Math.floor(Math.random()*(3157-61+1));

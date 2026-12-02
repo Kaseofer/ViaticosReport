@@ -116,6 +116,7 @@ td.n,th.n{text-align:right}
 .rc .map{width:48%;border-radius:14px;object-fit:cover}
 .rc .driver{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #e6e6e6;border-radius:14px;padding:16px;margin-top:24px;font-size:16px;break-inside:avoid}
 .rc .driver .rating{white-space:nowrap}
+.rc .seguro-nota{margin:18px 0 0;font-size:16px;line-height:1.4}
 .rc .history{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:20px;padding:16px 0;font-size:16px}
 .rc .history a{color:inherit;font-weight:600}
 .rc .estimacion{margin:0 0 18px;padding:8px 12px;border:1px solid #555;color:#222;font-size:13px;font-weight:700;text-align:center}
@@ -670,6 +671,7 @@ function verComprobante(id){
       <div><b>${v.hs||''}</b><small>${esc(direccionCompleta(v.or))}</small></div><div><b>${v.hl||''}</b><small>${esc(direccionCompleta(v.de))}</small></div></div></div>
       ${v.mapa?`<img class="map" src="${v.mapa}">`:''}</div>
     <div class="driver"><span>Viajaste con ${esc(nombreConductor||'conductor no informado')}</span>${puntuacion?`<span class="rating">${esc(puntuacion[1])} ★</span>`:''}</div>
+    <p class="seguro-nota">Consultá la cobertura de seguro correspondiente a este viaje.</p>
     <div class="history"><span>¿Quieres revisar tu historial de viajes?</span><a href="https://riders.uber.com/trips" target="_blank" rel="noopener noreferrer">Mis viajes</a></div>`;
   tab('vista');
 }

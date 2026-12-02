@@ -636,7 +636,7 @@ function payIconSvg(m){
 }
 function verComprobante(id){
   const v=db.viajes.find(x=>x.id===id),c=db.cfg,T=total(v);
-  const items=[['Tarifa del viaje',v.tarifa,''],['Cuota de solicitud',v.serv,'https://help.uber.com/riders/article/i-was-charged-a-booking-fee?nodeId=2949c48a-dc4c-4c2b-a389-2e2f5be5b0c6'],[v.peajedet||'Peaje',v.cpea!==false?v.peaje:0,'https://help.uber.com/riders/article/do-riders-pay-tolls-or-surcharges--?nodeId=776390a5-b197-412a-98c4-011c85799dc1'],['Tiempo de espera',v.cesp!==false?v.espera:0,'https://help.uber.com/en/riders/article/wait-time-fees-and-refunds?nodeId=469f1786-1543-4c83-abbf-ddccb7826fc2'],['Otros / descuentos',v.otros,'']].filter(i=>+i[1]);
+  const items=[['Tarifa del viaje',v.tarifa,''],['Cuota de solicitud',v.serv,'https://help.uber.com/riders/article/i-was-charged-a-booking-fee?nodeId=2949c48a-dc4c-4c2b-a389-2e2f5be5b0c6'],['Tiempo de espera',v.cesp!==false?v.espera:0,'https://help.uber.com/en/riders/article/wait-time-fees-and-refunds?nodeId=469f1786-1543-4c83-abbf-ddccb7826fc2'],[v.peajedet||'Peaje',v.cpea!==false?v.peaje:0,'https://help.uber.com/riders/article/do-riders-pay-tolls-or-surcharges--?nodeId=776390a5-b197-412a-98c4-011c85799dc1'],['Otros / descuentos',v.otros,'']].filter(i=>+i[1]);
   const conductor=String(v.cond||'').trim(),puntuacion=conductor.match(/\((\d[,.]\d{2})\s*★[^)]*\)\s*$/);
   const nombreConductor=puntuacion?conductor.slice(0,puntuacion.index).trim():conductor;
   const h=+(v.hs||'12').slice(0,2),franja=h<12?'esta mañana':h<19?'esta tarde':'esta noche';

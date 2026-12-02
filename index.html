@@ -87,7 +87,7 @@ td.n,th.n{text-align:right}
 .rc hr{border:0;border-top:1px solid #eee;margin:0}
 .rc .tot{font-family:'Uber Move','UberMove',Arial,Helvetica,sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:24px 0 14px;font-size:36px;line-height:1.4;font-weight:700}
 .rc .li{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:14px 0;font-size:18px;line-height:26px;font-weight:400}
-.rc .help-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:9px;border-radius:50%;background:#62676a;color:white;font:700 12px/1 Arial,sans-serif;vertical-align:middle}
+.rc .help-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:9px;border:1px solid #62676a;border-radius:50%;background:#62676a;color:#fff;font:700 12px/1 Arial,sans-serif;vertical-align:middle;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .rc .li.first{padding-top:36px;padding-bottom:6px}
 .rc .li.last{padding-bottom:18px}
 .rc .li>span:first-child{min-width:0;overflow-wrap:break-word}
@@ -107,9 +107,9 @@ td.n,th.n{text-align:right}
 .rc small{display:block;color:#666;font-size:16px}
 .rc .tl{display:flex;gap:28px;align-items:flex-start;margin-top:26px;page-break-inside:avoid}
 .rc .tlt{display:flex;gap:18px;flex:1;min-width:0;align-items:stretch}
-.rc .line{position:relative;width:14px;flex:none;margin-top:6px}
-.rc .line:before{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:2px;background:#111}
-.rc .line i{position:absolute;left:0;width:14px;height:14px;background:#fff;border:2px solid #111;box-sizing:border-box}
+.rc .line{position:relative;width:14px;flex:none;margin-top:6px;align-self:stretch}
+.rc .line:before{content:"";position:absolute;left:6px;top:7px;bottom:7px;border-left:2px solid #111}
+.rc .line i{position:absolute;left:0;width:14px;height:14px;background:#fff;border:4px solid #111;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .rc .line .o{top:0;border-radius:50%}.rc .line .q{bottom:0;left:0;position:absolute}
 .rc .stops{display:flex;flex-direction:column;gap:26px;overflow-wrap:anywhere}
 .rc .stops b{font-size:16px}
@@ -118,6 +118,7 @@ td.n,th.n{text-align:right}
 .rc .driver .rating{white-space:nowrap}
 .rc .history{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:20px;padding:16px 0;font-size:16px}
 .rc .history a{color:inherit;font-weight:600}
+.rc .estimacion{margin:0 0 18px;padding:8px 12px;border:1px solid #555;color:#222;font-size:13px;font-weight:700;text-align:center}
 .rc a.help-icon{text-decoration:none;color:#fff}
 @media screen and (max-width:700px){
   #doc.rc{padding:28px 24px;font-size:16px}
@@ -634,7 +635,7 @@ function payIconSvg(m){
 }
 function verComprobante(id){
   const v=db.viajes.find(x=>x.id===id),c=db.cfg,T=total(v);
-  const items=[['Tarifa del viaje',v.tarifa,''],['Cuota de solicitud',v.serv,'https://help.uber.com/riders/article/i-was-charged-a-booking-fee?nodeId=2949c48a-dc4c-4c2b-a389-2e2f5be5b0c6'],['Tiempo de espera',v.cesp!==false?v.espera:0,'https://help.uber.com/en/riders/article/wait-time-fees-and-refunds?nodeId=469f1786-1543-4c83-abbf-ddccb7826fc2'],[v.peajedet||'Peaje',v.cpea!==false?v.peaje:0,'https://help.uber.com/riders/article/do-riders-pay-tolls-or-surcharges--?nodeId=776390a5-b197-412a-98c4-011c85799dc1'],['Otros / descuentos',v.otros,'']].filter(i=>+i[1]);
+  const items=[['Tarifa del viaje',v.tarifa,''],['Cuota de solicitud',v.serv,'https://help.uber.com/riders/article/i-was-charged-a-booking-fee?nodeId=2949c48a-dc4c-4c2b-a389-2e2f5be5b0c6'],[v.peajedet||'Peaje',v.cpea!==false?v.peaje:0,'https://help.uber.com/riders/article/do-riders-pay-tolls-or-surcharges--?nodeId=776390a5-b197-412a-98c4-011c85799dc1'],['Tiempo de espera',v.cesp!==false?v.espera:0,'https://help.uber.com/en/riders/article/wait-time-fees-and-refunds?nodeId=469f1786-1543-4c83-abbf-ddccb7826fc2'],['Otros / descuentos',v.otros,'']].filter(i=>+i[1]);
   const conductor=String(v.cond||'').trim(),puntuacion=conductor.match(/\((\d[,.]\d{2})\s*★[^)]*\)\s*$/);
   const nombreConductor=puntuacion?conductor.slice(0,puntuacion.index).trim():conductor;
   const h=+(v.hs||'12').slice(0,2),franja=h<12?'esta mañana':h<19?'esta tarde':'esta noche';
@@ -654,7 +655,7 @@ function verComprobante(id){
   const fechaLlegada=()=>{const d=new Date(v.fecha+'T12:00:00');if(v.hs&&v.hl&&v.hl<v.hs)d.setDate(d.getDate()+1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const pay=pagos.map(([m,t],i)=>`<div class="pay"><div class="l">${payHTML(v.pago)}<div><b>${esc(v.pago)}</b><small>${fc(i===pagos.length-1&&p2?fechaLlegada():v.fecha)} ${t||''}</small></div></div><div class="amount"><b>${money(m).replace('$ ','$ ')}</b></div></div>`).join('');
   $('#doc').className='rc';
-  $('#doc').innerHTML=`<div class="rtop">${logoHTML()}
+  $('#doc').innerHTML=`<div class="estimacion">ESTIMACIÓN · NO ES UN COMPROBANTE OFICIAL</div><div class="rtop">${logoHTML()}
     <div class="fh">${fdate(horaCabecera.fecha)}<br>${horaCabecera.hora}</div></div>
     <h1>Gracias por usar Uber${v.cli?', '+esc(v.cli):''}</h1>
     <div class="sub">Esperamos que hayas disfrutado tu viaje de ${franja}.</div>

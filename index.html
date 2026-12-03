@@ -686,7 +686,7 @@ const CAR='<svg width="56" height="30" viewBox="0 0 56 30"><path d="M4 20c0-4 2-
 function duracion(v){
   if(!v.hs||!v.hl)return'';
   let m=(+v.hl.slice(0,2)*60+ +v.hl.slice(3))-(+v.hs.slice(0,2)*60+ +v.hs.slice(3));if(m<0)m+=1440;
-  const hh=Math.floor(m/60),mm=m%60;return ', '+(hh?hh+(hh>1?' horas ':' hora '):'')+(mm||!hh?mm+(mm===1?' minuto':' minutos'):'');
+  const hh=Math.floor(m/60),mm=m%60;return ', '+(hh?hh+' hours'+(mm?' ':''):'')+(mm||!hh?mm+' minutes':'');
 }
 $('#l-rep').onclick=()=>{
   const L=filtrados();if(!L.length){alert('No hay viajes en el filtro');return;}
